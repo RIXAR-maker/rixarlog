@@ -51,7 +51,7 @@ window.RX_HELP = {
         "Antes de importar verás una **revisión**: nuevas, idénticas a las que ya tienes, repetidas en el archivo y probables duplicados. Por defecto se omiten las idénticas y los probables duplicados; puedes cambiarlo fila a fila.",
         "Cada importación queda registrada en **Importaciones** y se puede **Deshacer** entera.",
         "**Restaurar copia JSON** recupera una copia completa hecha con RIXARLOG.",
-        "Los rosters de aerolínea están en desarrollo."] },
+        "La programación de la aerolínea (roster) irá en una app aparte."] },
       { h: "10. Exportar y copias de seguridad", li: [
         "**PDF EASA:** formato AMC1 FCL.050 con totales de página, páginas anteriores y total acumulado, firmas y certificación. Es el que se imprime o se enseña en una inspección.",
         "**Excel** y **CSV:** datos en bruto para trabajar con ellos o pasarlos a otro programa.",
@@ -134,7 +134,7 @@ window.RX_HELP = {
         "Before importing you get a **review**: new, identical to existing, repeated within the file, and probable duplicates. Identical and probable duplicates are skipped by default; you can change it row by row.",
         "Each import is listed under **Imports** and can be **undone** as a whole.",
         "**Restore JSON backup** recovers a full RIXARLOG backup.",
-        "Airline roster import is in development."] },
+        "Airline roster will live in a separate app."] },
       { h: "10. Export and backups", li: [
         "**EASA PDF:** AMC1 FCL.050 layout with page totals, previous pages and grand total, signatures and certification. This is the one to print or show at an inspection.",
         "**Excel** and **CSV:** raw data to work with or move to another program.",
