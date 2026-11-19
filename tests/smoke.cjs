@@ -100,6 +100,21 @@ const pdfp = await p.evaluate(async () => {
     const txt = await (await RXIO.exportPdf({ blob: true })).text(); out[n] = (txt.match(/\/Type \/Page[^s]/g) || []).length; }
   RX.entries = keep.e; RX.profile = keep.pr; return out; });
 ok("EASA PDF honours rows per page", pdfp[10] === 4 && pdfp[20] === 2 && pdfp[30] === 2, JSON.stringify(pdfp));
+// programación eCrew: lector iCal (eventos personales fuera, cruces de medianoche, formatos de tramo)
+const ro = await p.evaluate(async () => {
+  const { parseIcs, calendarUrl } = await import("./supabase/functions/roster-sync/parse.js");
+  const ev = (uid, d0, sum, desc, who = "aero.aims.eCrew") => `BEGIN:VEVENT\nUID:${uid}\nDTSTART${d0.length === 8 ? ";VALUE=DATE" : ";TZID=Europe/Madrid"}:${d0}\nSUMMARY:${sum}\nDESCRIPTION:${desc}\nX-APPLE-CREATOR-IDENTITY:${who}\nEND:VEVENT\n`;
+  const ics = "BEGIN:VCALENDAR\n" + ev("P", "20261118T180000", "Cita personal", "", "com.apple.mobilecal")
+    + ev("A", "20261111T075000", "1501 MAD-ACE", "Reporting time : 0650\\n1501 - MAD  (0745) - ACE  (1030)\\n1502 - ACE  (1110) - MAD  (1345)\\nDebriefing time : 1415")
+    + ev("B", "20261112T092000", "1505", "1505 0915 MAD ACE 1200 o\\nAC Type: 32Q Tail: ECOCH")
+    + ev("C", "20261231T235000", "3001", "Reporting time : 2250\\n3001 - MAD (2345) - TFN (0215)")
+    + ev("D", "20261122", "OFF  Day off", "Day off - OFF\\nFull day") + "END:VCALENDAR";
+  const r = parseIcs(ics);
+  return { n: r.length, personal: r.some((x) => x.ext_id.startsWith("P")), a: r.filter((x) => x.ext_id[0] === "A").map((x) => x.dep + x.arr + x.start_utc.slice(11, 16) + x.end_utc.slice(11, 16)).join(),
+    b: [r.find((x) => x.ext_id === "B#0").ac_type, r.find((x) => x.ext_id === "B#0").registration].join(), c: r.find((x) => x.ext_id === "C#0").end_utc, d: r.find((x) => x.kind === "DAY").code,
+    url: [calendarUrl("webcal://p1-caldav.icloud.com/published/2/x"), calendarUrl("https://evil.example.com/x.ics"), calendarUrl("http://p1.icloud.com/x")].map(Boolean).join() };
+});
+ok("roster iCal parser", ro.n === 5 && !ro.personal && ro.a === "MADACE07:4510:30,ACEMAD11:1013:45" && ro.b === "A21N,EC-OCH" && ro.c === "2027-01-01T02:15:00.000Z" && ro.d === "OFF" && ro.url === "true,false,false", JSON.stringify(ro));
 // guía de uso: contenido ES/EN paralelo y PDF generado
 const g = await p.evaluate(() => ({ es: RX_HELP.es.sections.length, en: RX_HELP.en.sections.length, li: RX_HELP.es.sections.map((x) => x.li.length).join() === RX_HELP.en.sections.map((x) => x.li.length).join() }));
 ok("help guide ES/EN in sync", g.es >= 10 && g.es === g.en && g.li, JSON.stringify(g));
