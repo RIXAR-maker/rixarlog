@@ -410,3 +410,26 @@ body.nav-mini nav.side .navtog{justify-content:center;padding:.65rem 0}
 body.nav-mini nav.side .navtog svg{transform:rotate(180deg)}
 body.nav-mini nav.side a .nbadge{position:absolute;top:4px;right:8px;margin:0;min-width:16px;height:16px;font-size:.6rem;line-height:16px;padding:0 4px}
 }
+/* v1.10 tema Vintage rojo y oro (estética de aerolínea años 2000, sin marcas ajenas) */
+:root[data-theme="vintage"]{
+  --bg:#f5efe2; --panel:#fffdf8; --panel2:#faf4e6; --line:#e8dcc2; --text:#2a1d14; --muted:#7a6a58;
+  --green:#2f7d3a; --amber:#c98a00; --red:#d71a28; --cyan:#d71a28; --magenta:#9a1d22; --accent:#d71a28; --on-accent:#fff;
+  --chrome:#d71a28; --chrome-text:#fff; --chrome-line:#b0121e; --chrome-accent:#f0b323; --on-chrome-accent:#3a1408; --shadow:0 1px 3px rgba(90,40,10,.10);
+  color-scheme:light;
+}
+:root[data-theme="vintage"] h3,:root[data-theme="vintage"] .h-main b{color:#d71a28;font-style:italic;font-weight:700;letter-spacing:.06em}
+:root[data-theme="vintage"] .brand b{font-style:italic;font-weight:700;letter-spacing:.14em}
+:root[data-theme="vintage"] header.top{border-bottom:0;box-shadow:inset 0 -5px 0 #f0b323}
+/* emblema propio: tres franjas oblicuas tipo "cheatline" junto al nombre */
+:root[data-theme="vintage"] .brand::after{content:"";width:34px;height:14px;margin-left:.2rem;transform:skewX(-28deg);
+  background:linear-gradient(180deg,#f0b323 0 28%,transparent 28% 36%,#f0b323 36% 64%,transparent 64% 72%,#f0b323 72%)}
+:root[data-theme="vintage"] .panel{border-top:3px solid #f0b323}
+:root[data-theme="vintage"] .hero2{background:linear-gradient(115deg,#fff7e2 0 62%,#f8e3a8 62% 64%,#fff7e2 64%)}
+:root[data-theme="vintage"] .tile.green b{color:#d71a28}
+:root[data-theme="vintage"] .bar i{background:linear-gradient(90deg,#f0b323,#d71a28)}
+:root[data-theme="vintage"] .sync.green{color:#ffe9b0} :root[data-theme="vintage"] .sync.amber{color:#fff1c2} :root[data-theme="vintage"] .sync.cyan{color:#fff}
+:root[data-theme="vintage"] .btn.primary{background:#d71a28;border-color:#b0121e;font-style:italic;letter-spacing:.04em}
+.sw.vintage b:nth-child(1){background:#d71a28}.sw.vintage b:nth-child(2){background:#fffdf8;border-bottom:5px solid #f0b323}.sw.vintage b:nth-child(3){background:#f5efe2;border-top:3px solid #f0b323}
+.themes{grid-template-columns:repeat(5,1fr)}
+@media (max-width:1100px){.themes{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:860px){.themes{grid-template-columns:repeat(2,1fr)}}

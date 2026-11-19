@@ -66,7 +66,7 @@ window.RX_HELP = {
         "Avisa de recencia (14, 7, 3 y 1 días antes), caducidades, firmas de formación pendientes (lunes) y copia de seguridad antigua. Revisión diaria a las 08:00.",
         "Puedes elegir qué avisos quieres y enviarte una notificación de prueba. Se activan por dispositivo."] },
       { h: "13. Ajustes y cuenta", li: [
-        "**Apariencia:** tema Cabina oscura (ECAM), Manual técnico (FCOM), Híbrido o Rojo aerolínea, e idioma español o inglés.",
+        "**Apariencia:** tema Cabina oscura (ECAM), Manual técnico (FCOM), Híbrido, Rojo aerolínea o Vintage rojo y oro, e idioma español o inglés.",
         "**Objetivos de horas** para seguir tu progreso en el Panel.",
         "**Filas por página en el PDF** (10, 15, 20, 25 o 30) en Apariencia. Todos los ajustes se guardan solos al cambiarlos; no hay botón Guardar.",
         "**Cambiar contraseña** y **Borrar mi cuenta**, que elimina de forma permanente la cuenta, los vuelos y el historial. Exporta antes una copia.",
@@ -149,7 +149,7 @@ window.RX_HELP = {
         "Alerts for recency (14, 7, 3 and 1 days before), expiries, pending training signatures (Mondays) and an old backup. Daily check at 08:00.",
         "Choose which alerts you want and send yourself a test. They are enabled per device."] },
       { h: "13. Settings and account", li: [
-        "**Appearance:** Dark cockpit (ECAM), Technical manual (FCOM), Hybrid or Airline red themes, and Spanish or English.",
+        "**Appearance:** Dark cockpit (ECAM), Technical manual (FCOM), Hybrid, Airline red or Vintage red & gold themes, and Spanish or English.",
         "**Hour targets** to track progress on the Dashboard.",
         "**Rows per PDF page** (10, 15, 20, 25 or 30) under Appearance. Every setting saves itself when changed; there is no Save button.",
         "**Change password** and **Delete my account**, which permanently removes account, flights and history. Export a backup first.",

@@ -14,7 +14,7 @@
   const t = (k) => (window.RX_I18N[lang] && window.RX_I18N[lang][k]) || window.RX_I18N.es[k] || k;
   const setLang = (l) => { lang = l; try { localStorage.setItem("rx:lang", l); } catch {} document.documentElement.lang = l; };
   const setTheme = (th) => { document.documentElement.dataset.theme = th; try { localStorage.setItem("rx:theme", th); } catch {}
-    const m = $('meta[name="theme-color"]'); if (m) m.content = th === "fcom" ? "#0b2d5b" : th === "red" ? "#c8102e" : "#0a0e13"; };
+    const m = $('meta[name="theme-color"]'); if (m) m.content = th === "fcom" ? "#0b2d5b" : th === "red" ? "#c8102e" : th === "vintage" ? "#d71a28" : "#0a0e13"; };
   try { setTheme(localStorage.getItem("rx:theme") || "ecam"); } catch { setTheme("ecam"); }
   setLang(lang);
 
@@ -950,7 +950,7 @@
     const p = R.profile || {}; const s = st(); const tg = targets();
     el.innerHTML = `
       <div class="panel"><h3>${t("appearance")}</h3>
-        <div class="themes">${["ecam", "fcom", "hybrid", "red"].map((k) => `<button class="theme-card ${(p.theme || "ecam") === k ? "on" : ""}" data-th="${k}"><i class="sw ${k}"><b></b><b></b><b></b></i><span>${t(k)}</span></button>`).join("")}</div>
+        <div class="themes">${["ecam", "fcom", "hybrid", "red", "vintage"].map((k) => `<button class="theme-card ${(p.theme || "ecam") === k ? "on" : ""}" data-th="${k}"><i class="sw ${k}"><b></b><b></b><b></b></i><span>${t(k)}</span></button>`).join("")}</div>
         <div class="g3">
           <label>${t("language")}<select id="lg"><option value="es">Español</option><option value="en">English</option></select></label>
           <label>${t("pdfRows")}<select id="rpp">${PDF_ROWS.map((n) => `<option value="${n}" ${n === nearestRows(p.rows_per_page) ? "selected" : ""}>${n}</option>`).join("")}</select></label>
@@ -1277,7 +1277,7 @@
   async function shareWrapped(d) {
     const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
     const th = document.documentElement.dataset.theme; const dark = th === "ecam";
-    const bg = dark ? "#0a0e13" : th === "red" ? "#c8102e" : "#0b2d5b", fg = "#ffffff", acc = dark ? "#3ddc84" : th === "red" ? "#ffc72c" : "#7fd1ff", mut = "rgba(255,255,255,.7)";
+    const bg = dark ? "#0a0e13" : th === "red" ? "#c8102e" : th === "vintage" ? "#d71a28" : "#0b2d5b", fg = "#ffffff", acc = dark ? "#3ddc84" : th === "red" ? "#ffc72c" : th === "vintage" ? "#f0b323" : "#7fd1ff", mut = "rgba(255,255,255,.7)";
     x.fillStyle = bg; x.fillRect(0, 0, W, H);
     const g = x.createRadialGradient(W * 0.8, 0, 50, W * 0.8, 0, 900); g.addColorStop(0, "rgba(255,255,255,.18)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
     const font = (sz, w = "700") => `${w} ${sz}px B612, Arial, sans-serif`;
