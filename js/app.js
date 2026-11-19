@@ -22,9 +22,7 @@
   fetch("airports.json").then((r) => r.json()).then((d) => {
     APT = d; for (const [k, v] of Object.entries(d)) if (v[4]) IATA[v[4]] = k;
   }).catch(() => {});
-  const icao = (c) => { c = (c || "").toUpperCase().trim(); if (c.length === 3 && IATA[c]) return IATA[c];
-    // eCrew añade a veces una letra de terminal al IATA (p. ej. "MADS" = MAD terminal satélite)
-    if (c.length === 4 && !APT[c] && IATA[c.slice(0, 3)]) return IATA[c.slice(0, 3)]; return c; };
+  const icao = (c) => { c = (c || "").toUpperCase().trim(); if (c.length === 3 && IATA[c]) return IATA[c]; return c; };
   const apt = (c) => APT[icao(c)];
 
   window.RXApp = { t, icao };
@@ -130,11 +128,10 @@
     settings: "M19.4 13a7.5 7.5 0 000-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 00-1.7-1L15 3h-4l-.3 2.9a7.6 7.6 0 00-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 000 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 001.7 1L11 21h4l.3-2.9a7.6 7.6 0 001.7-1l2.5 1 2-3.5-2.1-1.6zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z",
     more: "M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z",
     logout: "M10 17l1.4-1.4-2.6-2.6H20v-2H8.8l2.6-2.6L10 7l-5 5 5 5zM4 5h8V3H4a2 2 0 00-2 2v14a2 2 0 002 2h8v-2H4V5z",
-    roster: "M7 2v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2H7zM5 9h14v11H5V9zm2 2v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2zm-8 4v2h2v-2H7zm4 0v2h2v-2h-2z",
     help: "M12 2a10 10 0 100 20 10 10 0 000-20zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92A3.4 3.4 0 0013 15h-2v-.5a4 4 0 011.17-2.83l1.24-1.26A2 2 0 1010 9H8a4 4 0 118 0 3.2 3.2 0 01-.93 2.25z",
     privacy: "M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z",
   };
-  const NAV_GROUPS = [[null, ["dashboard", "logbook", "roster", "stats"]], ["grpRecords", ["docs", "aircraft"]], ["grpQuality", ["integrity", "history"]], [null, ["settings", "help"]]];
+  const NAV_GROUPS = [[null, ["dashboard", "logbook", "stats"]], ["grpRecords", ["docs", "aircraft"]], ["grpQuality", ["integrity", "history"]], [null, ["settings", "help"]]];
   const NAV = NAV_GROUPS.flatMap((g) => g[1]).map((k) => [k, IC[k]]);
   const VIEW_ALIAS = { totals: "stats", reports: "stats", wrapped: "stats" };
   const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -297,107 +294,6 @@
     if ($("#cType")) new Chart($("#cType"), { type: "bar", data: { labels: types.map((x) => x[0]), datasets: [{ label: "h", data: types.map((x) => x[1]), backgroundColor: css("--cyan") }] },
       options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid }, y: { grid: { display: false } } } } });
   }
-  // ---------- PROGRAMACIÓN (calendario de eCrew publicado por el piloto; lo lee la función roster-sync)
-  const RS = { rows: null, status: null, at: 0 };
-  const hhmmZ = (iso) => (iso ? iso.slice(11, 16) + "Z" : "");
-  const dayKey = (iso) => iso.slice(0, 10);
-  async function rosterLoad(force) {
-    if (!force && RS.rows && Date.now() - RS.at < 60000) return RS;
-    const since = new Date(Date.now() - 35 * 864e5).toISOString();
-    const [ev, stt] = await Promise.all([
-      sb.from("roster_events").select("*").gte("start_utc", since).order("start_utc").limit(2000),
-      sb.rpc("roster_status")]);
-    if (ev.error) throw ev.error;
-    RS.rows = ev.data || []; RS.status = (stt.data && stt.data[0]) || null; RS.at = Date.now(); return RS;
-  }
-  async function rosterSync() {
-    const { data, error } = await sb.functions.invoke("roster-sync", { body: {} });
-    if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch {} throw new Error(m); }
-    if (data && data.ok === false) throw new Error(data.error);
-    RS.at = 0; return data;
-  }
-  const loggedFor = (g) => g.kind === "FLT" && R.entries.some((e) => e.kind === "FLT" && e.date === dayKey(g.start_utc) && e.dep === icao(g.dep) && e.arr === icao(g.arr));
-  function logFromRoster(g) {
-    const draft = { kind: "FLT", date: dayKey(g.start_utc), dep: icao(g.dep), arr: icao(g.arr), off_time: g.start_utc.slice(11, 16), on_time: g.end_utc ? g.end_utc.slice(11, 16) : "",
-      remarks: g.flight_no && g.flight_no !== "FLT" ? g.flight_no : "" };
-    if (g.registration) { draft.registration = g.registration; const ac = R.aircraft.find((a) => a.registration === g.registration); draft.ac_type = ac ? ac.ac_type : g.ac_type || ""; }
-    else if (g.ac_type) draft.ac_type = g.ac_type;
-    try { sessionStorage.setItem("rx:draft", JSON.stringify(draft)); } catch {}
-    toast(t("rosterSchedTimes"), "ok"); if (location.hash === "#entry/new") route(); else location.hash = "#entry/new";
-  }
-  const rCls = (g) => g.cancelled ? "cx" : g.kind === "FLT" ? "flt" : g.kind === "DAY" ? (/^(OFF|VAC|LMS|ROF|DO)/.test(g.code) ? "off" : "day") : /^(SBY|RES|HSB|ASB)/.test(g.code) ? "sby" : "duty";
-  function rItem(g, compact) {
-    const time = g.kind === "DAY" ? t("rosterAllDay") : `${hhmmZ(g.start_utc)}${g.end_utc ? "–" + hhmmZ(g.end_utc) : ""}`;
-    const ia = (c) => { const k = icao(c); return (APT[k] && APT[k][4]) || c; };
-    const what = g.kind === "FLT" ? `<b>${h(ia(g.dep))} → ${h(ia(g.arr))}</b> <small>${h(g.flight_no || "")}</small>` : `<b>${h(g.code)}</b> <small>${h(g.kind === "DAY" ? g.title : g.dep && g.dep !== g.arr ? g.dep + "–" + g.arr : g.dep || "")}</small>`;
-    const act = compact ? "" : g.kind === "FLT" && !g.cancelled && Date.parse(g.start_utc) < Date.now() + 6 * 3600e3
-      ? (loggedFor(g) ? `<span class="chip green">✓ ${t("rosterLogged")}</span>` : `<button class="btn small primary" data-log="${g.id}">${t("rosterLog")}</button>`) : "";
-    const flags = (g.cancelled ? `<span class="chip red">${t("rosterCancelled")}</span>` : "") + (!g.cancelled && g.changed_at && Date.now() - Date.parse(g.changed_at) < 7 * 864e5 ? `<span class="chip amber">${t("rosterChanged")}</span>` : "");
-    return `<div class="ritem ${rCls(g)}" data-rid="${g.id}"><i class="rbar"></i><span class="rtime">${time}</span><div class="rwhat">${what} ${flags}${g.report_utc && !compact ? `<small class="fine">${t("rosterReport")} ${hhmmZ(g.report_utc)}</small>` : ""}</div>${act}</div>`;
-  }
-  VIEWS.roster = async (el) => {
-    el.innerHTML = `<div class="panel"><div class="fhead"><h3>${t("roster")}</h3><div class="btnrow"><button class="btn small" id="rSync">↻ ${t("rosterSyncNow")}</button></div></div>
-      <p class="fine" id="rStat">…</p></div><div id="rList"><div class="panel"><p class="fine">…</p></div></div>`;
-    const paint = () => {
-      const st0 = RS.status; const L = $("#rList"); if (!L) return;
-      $("#rStat").innerHTML = !st0 ? t("rosterNoLink") + ` <a href="#settings" data-focus="#rstPanel">${t("rosterSetup")}</a>`
-        : st0.last_error ? `<span class="red">⚠ ${h(st0.last_error)}</span>` : `${t("rosterLastSync")} ${st0.last_sync ? new Date(st0.last_sync).toLocaleString() : "—"} · ${h(st0.host || "")}`;
-      if (!st0) { L.innerHTML = `<div class="panel empty"><p>${t("rosterIntro")}</p><a class="btn primary" href="#settings" data-focus="#rstPanel">${t("rosterSetup")}</a></div>`; return; }
-      const today = new Date().toISOString().slice(0, 10);
-      const rows = RS.rows.filter((g) => !(g.cancelled && Date.parse(g.start_utc) < Date.now()));
-      const fut = rows.filter((g) => dayKey(g.end_utc || g.start_utc) >= today), past = rows.filter((g) => dayKey(g.end_utc || g.start_utc) < today).reverse();
-      const pend = past.filter((g) => g.kind === "FLT" && !g.cancelled && !loggedFor(g));
-      const byDay = (L2) => { const m = new Map(); L2.forEach((g) => { const k = dayKey(g.start_utc); if (!m.has(k)) m.set(k, []); m.get(k).push(g); }); return [...m]; };
-      const day = (k) => { const d = new Date(k + "T12:00:00Z"); return d.toLocaleDateString(lang === "en" ? "en-GB" : "es-ES", { weekday: "short", day: "2-digit", month: "short", timeZone: "UTC" }); };
-      L.innerHTML = (pend.length ? `<div class="panel rpend"><h3>${t("rosterPending")} (${pend.length})</h3>${pend.map((g) => `<div class="rday"><small>${day(dayKey(g.start_utc))}</small>${rItem(g)}</div>`).join("")}</div>` : "")
-        + `<div class="panel"><h3>${t("rosterNext")}</h3>${fut.length ? byDay(fut).map(([k, L2]) => `<div class="rday${k === today ? " today" : ""}"><small>${k === today ? t("today") : day(k)}</small>${L2.map((g) => rItem(g)).join("")}</div>`).join("") : `<p class="fine">${t("rosterEmpty")}</p>`}</div>`;
-      $$("[data-log]", L).forEach((b) => b.addEventListener("click", () => logFromRoster(RS.rows.find((g) => g.id === b.dataset.log))));
-    };
-    try { await rosterLoad(true); paint();
-      if (RS.status && (!RS.status.last_sync || Date.now() - Date.parse(RS.status.last_sync) > 2 * 3600e3)) { await rosterSync().catch(() => {}); await rosterLoad(true); paint(); }
-    } catch (e) { $("#rList").innerHTML = `<div class="panel"><p class="red">${h(e.message || e)}</p></div>`; }
-    $("#rSync").addEventListener("click", async (e) => { const b = e.currentTarget; b.disabled = true;
-      try { const r = await rosterSync(); toast(`${t("rosterSynced")}: ${r.count} · +${r.added} · Δ${r.changed} · ✕${r.cancelled}`, "ok"); } catch (er) { toast(String(er.message || er), "err"); }
-      await rosterLoad(true).catch(() => {}); paint(); b.disabled = false; });
-  };
-  async function drawRosterNext() {
-    const box = $("#rnext"); if (!box) return;
-    try { await rosterLoad(); } catch { return; }
-    if (!RS.status || !$("#rnext")) return;
-    const now = Date.now(); const up = RS.rows.filter((g) => !g.cancelled && Date.parse(g.end_utc || g.start_utc) > now && !(g.kind === "DAY" && /^(OFF|VAC)/.test(g.code)));
-    const pend = RS.rows.filter((g) => g.kind === "FLT" && !g.cancelled && Date.parse(g.start_utc) < now && !loggedFor(g)).length;
-    const nx = up.slice(0, 3);
-    box.hidden = false;
-    box.innerHTML = `<div class="fhead"><h3>${t("rosterNext")}</h3><a href="#roster" class="fine">${t("showAll")} ›</a></div>
-      ${pend ? `<a class="arow" href="#roster"><i class="dot amber"></i><div><b>${pend} ${t("rosterPendingN")}</b><small>${t("rosterPendingHint")}</small></div><span class="chev">›</span></a>` : ""}
-      ${nx.length ? nx.map((g) => `<div class="rday"><small>${new Date(g.start_utc).toLocaleDateString(lang === "en" ? "en-GB" : "es-ES", { weekday: "short", day: "2-digit", month: "short", timeZone: "UTC" })}</small>${rItem(g, true)}</div>`).join("") : `<p class="fine">${t("rosterEmpty")}</p>`}`;
-  }
-  async function drawRosterSettings() {
-    const box = $("#rst"); if (!box) return;
-    let stt = null; try { const r = await sb.rpc("roster_status"); stt = r.data && r.data[0]; } catch {}
-    box.innerHTML = stt ? `<p class="fine">${t("rosterLinked")} <b>${h(stt.host || "")}</b> · ${stt.last_sync ? t("rosterLastSync") + " " + new Date(stt.last_sync).toLocaleString() + (stt.last_count != null ? " · " + stt.last_count + " " + t("rosterItems") : "") : "—"}</p>
-        ${stt.last_error ? `<p class="red fine">⚠ ${h(stt.last_error)}</p>` : ""}
-        <div class="btnrow"><button class="btn" id="rsSync">↻ ${t("rosterSyncNow")}</button><button class="btn" id="rsRep">${t("rosterReplace")}</button><button class="btn danger" id="rsDel">${t("rosterRemove")}</button></div>`
-      : `<p class="fine">${t("rosterSteps")}</p>`;
-    const form = () => `<label>${t("rosterUrl")}<input id="rsUrl" type="password" autocomplete="off" spellcheck="false" placeholder="webcal://…"></label>
-      <div class="btnrow"><button class="btn primary" id="rsSave">${t("rosterConnect")}</button></div><p class="fine">${t("rosterPrivacy")}</p>`;
-    if (!stt) box.insertAdjacentHTML("beforeend", form());
-    const bindSave = () => $("#rsSave") && $("#rsSave").addEventListener("click", async (e) => {
-      const b = e.currentTarget; const u = $("#rsUrl").value.trim();
-      if (!/^(webcal|https):\/\/[^/]*(icloud\.com|google\.com|outlook\.office365\.com|outlook\.live\.com)\//i.test(u)) { toast(t("rosterBadUrl"), "err"); return; }
-      b.disabled = true;
-      try { const { error } = await sb.rpc("roster_set_url", { p_url: u }); if (error) throw error;
-        const r = await rosterSync(); toast(`${t("rosterSynced")}: ${r.count}`, "ok"); } catch (er) { toast(String(er.message || er), "err"); }
-      RS.at = 0; drawRosterSettings();
-    });
-    bindSave();
-    if ($("#rsSync")) $("#rsSync").addEventListener("click", async (e) => { e.currentTarget.disabled = true;
-      try { const r = await rosterSync(); toast(`${t("rosterSynced")}: ${r.count}`, "ok"); } catch (er) { toast(String(er.message || er), "err"); } drawRosterSettings(); });
-    if ($("#rsRep")) $("#rsRep").addEventListener("click", () => { $("#rsRep").closest(".btnrow").insertAdjacentHTML("afterend", form()); $("#rsRep").remove(); bindSave(); });
-    if ($("#rsDel")) $("#rsDel").addEventListener("click", async () => { if (!confirm(t("rosterRemoveQ"))) return;
-      const { error } = await sb.rpc("roster_clear"); if (error) toast(error.message, "err"); else { toast(t("savedOk"), "ok"); RS.rows = null; RS.status = null; RS.at = 0; } drawRosterSettings(); });
-  }
-
   VIEWS.dashboard = (el) => {
     const all = R.totals(R.entries), l28 = R.totals(R.sinceDays(28)), l90 = R.totals(R.sinceDays(90)), l12 = R.totals(R.sinceDays(365));
     const fl = R.entries.filter((r) => r.kind === "FLT"); const last = fl[fl.length - 1];
@@ -420,7 +316,6 @@
       </section>
       <div class="panel alerts" id="alerts" ${A.length ? "" : "hidden"}><h3>${t("alerts")}</h3><div id="alist">${A.map(alertRow).join("")}</div>
         <button class="amore" id="amore" hidden></button></div>
-      <div class="panel rnext" id="rnext" hidden></div>
       <section class="tiles t4">
         ${tile("PIC", hm(all.pic_min), all.picus_min ? "PICUS " + hm(all.picus_min) : "")}
         ${tile("Multi-pilot", hm(all.mp_min), `${t("cop")} ${hm(all.cop_min)}`)}
@@ -445,7 +340,6 @@
       more.textContent = exp ? t("showLess") : `${t("showAll")} (${rows.length})`; };
     $("#amore").addEventListener("click", () => { $("#amore").dataset.exp = $("#amore").dataset.exp === "1" ? "0" : "1"; fold(); });
     fold();
-    drawRosterNext();
     unsignedTraining().then((ids) => { const n = ids.length; if (!n || !$("#alist")) return; $("#alerts").hidden = false;
       const a = n === 1 ? { href: "#entry/" + ids[0], focus: "#sigs" } : { href: "#logbook", ids, label: `${n} ${t("unsignedN")}`, sign: true };
       $("#alist").insertAdjacentHTML("afterbegin", alertRow({ c: "amber", title: `${n} ${t("unsignedN")}`, sub: t("unsignedHint"), ...a })); fold(); });
@@ -1023,8 +917,7 @@
 
   // ---------- MÁS (móvil)
   VIEWS.more = (el) => {
-    const TABS = ["dashboard", "logbook", "stats"];
-    el.innerHTML = NAV_GROUPS.map(([g, ks]) => [g, ks.filter((k) => !TABS.includes(k))]).filter((x) => x[1].length).map(([g, ks]) => `<div class="panel menu">${g ? `<small class="ngrp">${t(g)}</small>` : ""}
+    el.innerHTML = NAV_GROUPS.slice(1).map(([g, ks]) => `<div class="panel menu">${g ? `<small class="ngrp">${t(g)}</small>` : ""}
       ${ks.map((k) => `<a href="#${k}">${ico(IC[k])}<span>${t(k)}</span><i class="nbadge" data-badge="${k}" hidden></i><span class="chev">›</span></a>`).join("")}</div>`).join("") +
       `<div class="panel menu"><a href="#" id="pv">${ico(IC.privacy)}<span>${t("privacy")}</span></a><a href="#" id="lo">${ico(IC.logout)}<span>${t("logout")}</span></a></div>
       <p class="fine center">RIXARLOG v${window.RX_CONFIG.version}</p>`;
@@ -1080,7 +973,6 @@
         <h4>${t("targets")}</h4>
         <div class="g5">${Object.keys(DEFAULT_TARGETS).map((k) => `<label>${k === "total" ? "Total" : k === "mp" ? "MP" : k === "pic" ? "PIC" : k === "night" ? t("night") : "IFR"} (h)<input type="number" min="0" data-tg="${k}" value="${tg[k]}"></label>`).join("")}</div>
         <p class="fine">${t("autoSaveHint")}</p></div>
-      <div class="panel" id="rstPanel"><h3>${t("rosterSettings")}</h3><div id="rst"></div></div>
       <div class="panel"><h3>${t("notifications")}</h3><div id="ntf"></div></div>
       <div class="panel"><h3>${t("backups")}</h3>
         <p class="fine">${(() => { const lb = lastBackup(); return lb ? `${t("lastBackup")}: ${new Date(lb.at).toLocaleString(lang)} (${lb.days} ${t("daysLeft")})` : t("backupNever"); })()}</p>
@@ -1103,7 +995,7 @@
         <div class="btnrow"><button class="btn" id="chPw">${t("changePw")}</button><button class="btn" id="lo2">${t("logout")}</button><button class="btn danger" id="delAcc">${t("deleteAccount")}</button></div>
         <p class="fine"><a href="#" id="privS">${t("privacy")}</a> · RIXARLOG v${window.RX_CONFIG.version}</p></div>`;
     $("#privS").addEventListener("click", (e) => { e.preventDefault(); showPrivacy(); });
-    drawBatches(); drawNotify(); drawRosterSettings();
+    drawBatches(); drawNotify();
     $("#mySig").addEventListener("click", () => signModal(null, () => route(), { self: true }));
     collapsify(el);
     $("#bkFreq").value = (s.backup || {}).freq || "weekly";

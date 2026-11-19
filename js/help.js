@@ -82,13 +82,6 @@ window.RX_HELP = {
         "**He borrado algo por error:** en **Historial** ves los valores anteriores para volver a anotarlo.",
         "**No veo los cambios en otro dispositivo:** comprueba la conexión; la sincronización es en tiempo real cuando hay red.",
         "**He olvidado la contraseña:** en la pantalla de inicio, «¿Has olvidado la contraseña?»."] },
-      { h: "16. Programación (eCrew)", li: [
-        "**Conectar:** en eCrew → Settings → Export to, elige un calendario de iCloud dedicado solo a eCrew y activa Auto Sync. En la app Calendario, pulsa la «i» de ese calendario, activa «Calendario público», copia el enlace y pégalo en **Ajustes → Programación (eCrew)**.",
-        "**Privacidad:** el enlace se guarda solo en tu servidor y no se vuelve a mostrar. Solo se leen los eventos creados por eCrew; tus eventos personales se ignoran. Nunca se piden tu usuario ni tu contraseña de eCrew. No metas eventos personales en ese calendario: con «Calendario público» los vería cualquiera con el enlace.",
-        "**Lectura:** cada mañana de forma automática, al abrir Programación si han pasado más de 2 horas, y con el botón Actualizar.",
-        "**Vista:** próximas actividades por día en UTC, con vuelos, actividades de tierra, libres y vacaciones. Los cambios de los últimos 7 días se marcan como «Cambiado» y lo que desaparece del calendario, como «Cancelado».",
-        "**Anotar:** en los vuelos ya volados pulsa **Anotar**. Se abre la anotación con ruta, fecha, número de vuelo y, si eCrew los envía, tipo y matrícula. Las horas son las programadas: **corrígelas con las reales (OFF/ON)** antes de guardar.",
-        "Los vuelos como observador no se anotan como tiempo de vuelo; no los registres como copiloto."] },
     ],
   },
   en: {
@@ -172,13 +165,6 @@ window.RX_HELP = {
         "**I deleted something by mistake:** **History** shows the previous values so you can log it again.",
         "**Changes don't show on another device:** check your connection; sync is real-time when online.",
         "**Forgot password:** on the sign-in screen, “Forgot your password?”."] },
-      { h: "16. Roster (eCrew)", li: [
-        "**Connect:** in eCrew → Settings → Export to, choose an iCloud calendar used only for eCrew and turn on Auto Sync. In the Calendar app tap the “i” of that calendar, turn on “Public Calendar”, copy the link and paste it in **Settings → Roster (eCrew)**.",
-        "**Privacy:** the link is stored only on your server and never shown again. Only events created by eCrew are read; personal events are ignored. Your eCrew username and password are never asked for. Don't put personal events in that calendar: with “Public Calendar” anyone with the link could see them.",
-        "**Reading:** automatically every morning, when you open Roster if more than 2 hours have passed, and with the Refresh button.",
-        "**View:** upcoming duties per day in UTC, with flights, ground duties, days off and leave. Changes from the last 7 days are marked “Changed” and anything removed from the calendar “Cancelled”.",
-        "**Log:** on flights already flown tap **Log**. The entry opens with route, date, flight number and, if eCrew sends them, type and registration. Times are the scheduled ones: **correct them with the actual OFF/ON times** before saving.",
-        "Observer flights are not flight time; do not log them as co-pilot."] },
     ],
   },
 };
